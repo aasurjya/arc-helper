@@ -4,6 +4,7 @@
 # Wrangler / Cloudflare
 .wrangler/
 .dev.vars
+.cf.env
 
 # OS / editor
 .DS_Store
