@@ -1,0 +1,2311 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VR Archviz Pricing Studio — Sales Calculator</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600;700&family=Manrope:wght@300;400;500;600;700;800&display=swap"
+        rel="stylesheet">
+    <style>
+        :root {
+            --bg: #0E0D0B;
+            --bg-2: #181613;
+            --bg-3: #221F1B;
+            --bg-4: #2C2824;
+            --line: #34302B;
+            --line-2: #423D37;
+            --text: #F2ECE0;
+            --text-dim: #A89E91;
+            --text-faint: #6B645B;
+            --accent: #D87842;
+            --accent-2: #EB9968;
+            --accent-soft: rgba(216, 120, 66, 0.12);
+            --green: #8AB07A;
+            --red: #C77060;
+            --yellow: #DDB471;
+            --serif: 'Instrument Serif', 'Times New Roman', serif;
+            --sans: 'Manrope', -apple-system, system-ui, sans-serif;
+            --mono: 'JetBrains Mono', 'Menlo', monospace;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html,
+        body {
+            background: var(--bg);
+            color: var(--text);
+            font-family: var(--sans);
+            font-size: 14px;
+            line-height: 1.5;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+
+        body {
+            background-image:
+                radial-gradient(ellipse at 80% -10%, rgba(216, 120, 66, 0.08) 0%, transparent 50%),
+                radial-gradient(ellipse at 0% 100%, rgba(216, 120, 66, 0.04) 0%, transparent 50%);
+            min-height: 100vh;
+            background-attachment: fixed;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 1;
+            opacity: 0.4;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.95 0 0 0 0 0.93 0 0 0 0 0.88 0 0 0 0.06 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+        }
+
+        /* HEADER */
+        header {
+            position: relative;
+            z-index: 2;
+            padding: 28px 48px;
+            border-bottom: 1px solid var(--line);
+            display: flex;
+            align-items: flex-end;
+            justify-content: space-between;
+            gap: 24px;
+            flex-wrap: wrap;
+            background: linear-gradient(180deg, rgba(216, 120, 66, 0.025), transparent);
+        }
+
+        .brand {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .brand-eyebrow {
+            font-family: var(--mono);
+            font-size: 11px;
+            font-weight: 500;
+            letter-spacing: 0.18em;
+            text-transform: uppercase;
+            color: var(--accent);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .brand-eyebrow::before {
+            content: '';
+            width: 24px;
+            height: 1px;
+            background: var(--accent);
+        }
+
+        .brand h1 {
+            font-family: var(--serif);
+            font-size: 38px;
+            font-weight: 400;
+            letter-spacing: -0.01em;
+            line-height: 1.05;
+        }
+
+        .brand h1 em {
+            font-style: italic;
+            color: var(--accent);
+        }
+
+        .brand-sub {
+            font-size: 13px;
+            color: var(--text-dim);
+            margin-top: 6px;
+            max-width: 520px;
+        }
+
+        .region-toggle {
+            display: flex;
+            background: var(--bg-2);
+            border: 1px solid var(--line);
+            padding: 4px;
+            font-family: var(--mono);
+            font-size: 11px;
+            font-weight: 600;
+            letter-spacing: 0.08em;
+        }
+
+        .region-toggle button {
+            background: transparent;
+            border: none;
+            color: var(--text-faint);
+            padding: 8px 18px;
+            cursor: pointer;
+            font-family: inherit;
+            font-size: inherit;
+            font-weight: inherit;
+            letter-spacing: inherit;
+            text-transform: uppercase;
+            transition: all 180ms ease;
+        }
+
+        .region-toggle button.active {
+            background: var(--accent);
+            color: var(--bg);
+        }
+
+        .region-toggle button:hover:not(.active) {
+            color: var(--text);
+        }
+
+        /* MAIN GRID */
+        .main-grid {
+            position: relative;
+            z-index: 2;
+            display: grid;
+            grid-template-columns: 1fr 420px;
+            min-height: calc(100vh - 100px);
+        }
+
+        .inputs-pane {
+            padding: 40px 48px 80px;
+            border-right: 1px solid var(--line);
+        }
+
+        .output-pane {
+            padding: 40px 36px;
+            position: sticky;
+            top: 0;
+            height: 100vh;
+            overflow-y: auto;
+            background: var(--bg-2);
+        }
+
+        @media (max-width: 1100px) {
+            .main-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .output-pane {
+                position: static;
+                height: auto;
+                border-top: 1px solid var(--line);
+            }
+
+            header {
+                padding: 24px;
+            }
+
+            .brand h1 {
+                font-size: 30px;
+            }
+
+            .inputs-pane {
+                padding: 32px 24px 60px;
+            }
+
+            .output-pane {
+                padding: 32px 24px 60px;
+            }
+        }
+
+        /* SECTIONS */
+        .section {
+            margin-bottom: 44px;
+        }
+
+        .section-header {
+            display: flex;
+            align-items: baseline;
+            gap: 16px;
+            margin-bottom: 18px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid var(--line);
+        }
+
+        .section-num {
+            font-family: var(--mono);
+            font-size: 11px;
+            font-weight: 600;
+            letter-spacing: 0.15em;
+            color: var(--accent);
+        }
+
+        .section-title {
+            font-family: var(--serif);
+            font-size: 24px;
+            font-weight: 400;
+            letter-spacing: -0.01em;
+            flex-grow: 1;
+        }
+
+        .section-hint {
+            font-family: var(--mono);
+            font-size: 10px;
+            color: var(--text-faint);
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+        }
+
+        /* FIELDS */
+        .field {
+            margin-bottom: 22px;
+        }
+
+        .field-label {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            margin-bottom: 10px;
+            gap: 12px;
+        }
+
+        .field-name {
+            font-size: 12px;
+            font-weight: 600;
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+        }
+
+        .field-meta {
+            font-family: var(--mono);
+            font-size: 11px;
+            color: var(--text-dim);
+            font-weight: 500;
+        }
+
+        .field-meta strong {
+            color: var(--accent);
+            font-weight: 600;
+        }
+
+        /* VISUAL CARDS - the new image-enabled buttons */
+        .visual-grid {
+            display: grid;
+            gap: 8px;
+        }
+
+        .visual-grid.cols-5 {
+            grid-template-columns: repeat(5, 1fr);
+        }
+
+        .visual-grid.cols-3 {
+            grid-template-columns: repeat(3, 1fr);
+        }
+
+        .visual-grid.cols-6 {
+            grid-template-columns: repeat(3, 1fr);
+        }
+
+        .visual-grid.cols-2 {
+            grid-template-columns: repeat(2, 1fr);
+        }
+
+        @media (max-width: 800px) {
+            .visual-grid.cols-5 {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .visual-grid.cols-6 {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        .vcard {
+            background: var(--bg-3);
+            border: 1px solid var(--line);
+            cursor: pointer;
+            transition: all 180ms ease;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            text-align: left;
+            font-family: inherit;
+        }
+
+        .vcard:hover {
+            border-color: var(--line-2);
+            background: var(--bg-4);
+            transform: translateY(-1px);
+        }
+
+        .vcard.active {
+            border-color: var(--accent);
+            background: var(--accent-soft);
+        }
+
+        .vcard.active::after {
+            content: '';
+            position: absolute;
+            top: 6px;
+            right: 6px;
+            width: 6px;
+            height: 6px;
+            background: var(--accent);
+            border-radius: 50%;
+            box-shadow: 0 0 0 2px var(--bg-3);
+        }
+
+        .vcard-img {
+            width: 100%;
+            aspect-ratio: 16/10;
+            background: linear-gradient(135deg, var(--bg-2) 0%, var(--bg-4) 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-bottom: 1px solid var(--line);
+            overflow: hidden;
+            position: relative;
+        }
+
+        .vcard.active .vcard-img {
+            background: linear-gradient(135deg, rgba(216, 120, 66, 0.18) 0%, rgba(216, 120, 66, 0.04) 100%);
+        }
+
+        .vcard-img svg {
+            width: 70%;
+            height: 70%;
+            color: var(--text-dim);
+            transition: color 180ms ease;
+        }
+
+        .vcard-img img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .vcard:hover .vcard-img svg,
+        .vcard.active .vcard-img svg {
+            color: var(--accent);
+        }
+
+        /* Region badge on image */
+        .vcard-img .region-badge {
+            position: absolute;
+            bottom: 4px;
+            right: 6px;
+            font-family: var(--mono);
+            font-size: 8px;
+            color: var(--text-faint);
+            letter-spacing: 0.08em;
+            font-weight: 600;
+        }
+
+        .vcard-body {
+            padding: 10px 12px 12px;
+        }
+
+        .vcard-name {
+            font-size: 12.5px;
+            font-weight: 600;
+            color: var(--text);
+            margin-bottom: 3px;
+            line-height: 1.2;
+        }
+
+        .vcard-meta {
+            font-family: var(--mono);
+            font-size: 10px;
+            color: var(--text-faint);
+            letter-spacing: 0.02em;
+            line-height: 1.3;
+        }
+
+        .vcard.active .vcard-name {
+            color: var(--accent);
+        }
+
+        .vcard.active .vcard-meta {
+            color: var(--accent-2);
+        }
+
+        /* Text-only segmented (for things that don't need visuals) */
+        .segmented {
+            display: flex;
+            background: var(--bg-2);
+            border: 1px solid var(--line);
+            gap: 1px;
+            padding: 1px;
+        }
+
+        .segmented button {
+            flex: 1;
+            background: var(--bg-3);
+            border: none;
+            color: var(--text-dim);
+            padding: 12px 14px;
+            font-family: var(--sans);
+            font-size: 12px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 160ms ease;
+            text-align: left;
+            display: flex;
+            flex-direction: column;
+            gap: 3px;
+        }
+
+        .segmented button:hover {
+            color: var(--text);
+            background: var(--bg-4);
+        }
+
+        .segmented button.active {
+            background: var(--accent);
+            color: var(--bg);
+        }
+
+        .segmented button.active .seg-mult {
+            color: var(--bg);
+            opacity: 0.7;
+        }
+
+        .seg-label {
+            font-weight: 600;
+            font-size: 12px;
+        }
+
+        .seg-mult {
+            font-family: var(--mono);
+            font-size: 10px;
+            color: var(--text-faint);
+            font-weight: 500;
+            letter-spacing: 0.05em;
+        }
+
+        /* INPUTS */
+        input[type="number"],
+        input[type="text"] {
+            width: 100%;
+            background: var(--bg-2);
+            border: 1px solid var(--line);
+            color: var(--text);
+            padding: 12px 14px;
+            font-family: var(--mono);
+            font-size: 15px;
+            font-weight: 500;
+            outline: none;
+            transition: border-color 160ms ease;
+        }
+
+        input[type="number"]:focus,
+        input[type="text"]:focus {
+            border-color: var(--accent);
+        }
+
+        input[type="range"] {
+            width: 100%;
+            -webkit-appearance: none;
+            appearance: none;
+            background: transparent;
+            margin: 8px 0;
+        }
+
+        input[type="range"]::-webkit-slider-runnable-track {
+            height: 2px;
+            background: var(--line-2);
+        }
+
+        input[type="range"]::-moz-range-track {
+            height: 2px;
+            background: var(--line-2);
+        }
+
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 16px;
+            height: 16px;
+            background: var(--accent);
+            border: 2px solid var(--bg);
+            border-radius: 50%;
+            margin-top: -7px;
+            cursor: pointer;
+            box-shadow: 0 0 0 1px var(--accent);
+        }
+
+        input[type="range"]::-moz-range-thumb {
+            width: 16px;
+            height: 16px;
+            background: var(--accent);
+            border: 2px solid var(--bg);
+            border-radius: 50%;
+            cursor: pointer;
+            box-shadow: 0 0 0 1px var(--accent);
+        }
+
+        /* CHECKBOX CARDS WITH ICONS */
+        .check-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 8px;
+        }
+
+        .check-card {
+            border: 1px solid var(--line);
+            background: var(--bg-3);
+            padding: 12px 14px;
+            cursor: pointer;
+            transition: all 160ms ease;
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+        }
+
+        .check-card:hover {
+            background: var(--bg-4);
+            border-color: var(--line-2);
+        }
+
+        .check-card.checked {
+            background: var(--accent-soft);
+            border-color: var(--accent);
+        }
+
+        .check-icon {
+            width: 30px;
+            height: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: var(--bg-2);
+            border: 1px solid var(--line);
+            flex-shrink: 0;
+            color: var(--text-dim);
+            overflow: hidden;
+        }
+
+        .check-card.checked .check-icon {
+            background: var(--accent);
+            border-color: var(--accent);
+            color: var(--bg);
+        }
+
+        .check-icon svg {
+            width: 16px;
+            height: 16px;
+        }
+
+        .check-icon img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .check-content {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .check-name {
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text);
+            margin-bottom: 2px;
+        }
+
+        .check-meta {
+            font-family: var(--mono);
+            font-size: 10px;
+            color: var(--text-faint);
+        }
+
+        .check-card.checked .check-meta {
+            color: var(--accent-2);
+        }
+
+        /* TOGGLE */
+        .toggle-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 14px 16px;
+            background: var(--bg-2);
+            border: 1px solid var(--line);
+            cursor: pointer;
+        }
+
+        .toggle-label {
+            font-size: 12.5px;
+            font-weight: 600;
+        }
+
+        .toggle-desc {
+            font-size: 11px;
+            color: var(--text-dim);
+            margin-top: 2px;
+            font-family: var(--mono);
+        }
+
+        .toggle-switch {
+            position: relative;
+            width: 40px;
+            height: 22px;
+            background: var(--bg-4);
+            border: 1px solid var(--line-2);
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 200ms ease;
+            flex-shrink: 0;
+        }
+
+        .toggle-switch::after {
+            content: '';
+            position: absolute;
+            top: 2px;
+            left: 2px;
+            width: 16px;
+            height: 16px;
+            background: var(--text-dim);
+            border-radius: 50%;
+            transition: all 200ms ease;
+        }
+
+        .toggle-switch.on {
+            background: var(--accent);
+            border-color: var(--accent);
+        }
+
+        .toggle-switch.on::after {
+            left: 20px;
+            background: var(--bg);
+        }
+
+        /* OUTPUT PANE */
+        .output-eyebrow {
+            font-family: var(--mono);
+            font-size: 10px;
+            letter-spacing: 0.2em;
+            text-transform: uppercase;
+            color: var(--text-faint);
+            margin-bottom: 8px;
+        }
+
+        .output-title {
+            font-family: var(--serif);
+            font-size: 28px;
+            font-weight: 400;
+            margin-bottom: 24px;
+            letter-spacing: -0.01em;
+        }
+
+        .price-block {
+            border: 1px solid var(--accent);
+            background: linear-gradient(180deg, var(--accent-soft) 0%, transparent 80%);
+            padding: 24px 22px;
+            margin-bottom: 28px;
+            position: relative;
+        }
+
+        .price-block::before {
+            content: '';
+            position: absolute;
+            top: -1px;
+            left: -1px;
+            width: 14px;
+            height: 14px;
+            border-top: 2px solid var(--accent);
+            border-left: 2px solid var(--accent);
+        }
+
+        .price-block::after {
+            content: '';
+            position: absolute;
+            bottom: -1px;
+            right: -1px;
+            width: 14px;
+            height: 14px;
+            border-bottom: 2px solid var(--accent);
+            border-right: 2px solid var(--accent);
+        }
+
+        .price-label {
+            font-family: var(--mono);
+            font-size: 11px;
+            letter-spacing: 0.15em;
+            text-transform: uppercase;
+            color: var(--accent);
+            margin-bottom: 6px;
+            font-weight: 600;
+        }
+
+        .price-amount {
+            font-family: var(--serif);
+            font-size: 44px;
+            font-weight: 400;
+            line-height: 1;
+            letter-spacing: -0.02em;
+        }
+
+        .price-range {
+            font-family: var(--mono);
+            font-size: 12px;
+            color: var(--text-dim);
+            margin-top: 10px;
+            font-weight: 500;
+        }
+
+        .price-range span {
+            color: var(--accent-2);
+            font-weight: 600;
+        }
+
+        .breakdown-section {
+            margin-bottom: 24px;
+        }
+
+        .breakdown-header {
+            font-family: var(--mono);
+            font-size: 10px;
+            letter-spacing: 0.18em;
+            text-transform: uppercase;
+            color: var(--text-faint);
+            font-weight: 600;
+            padding-bottom: 8px;
+            border-bottom: 1px solid var(--line);
+            margin-bottom: 12px;
+        }
+
+        .breakdown-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 7px 0;
+            font-size: 12.5px;
+            align-items: baseline;
+            gap: 12px;
+        }
+
+        .breakdown-row.dimmed {
+            color: var(--text-dim);
+        }
+
+        .breakdown-row.dimmed .br-label::before {
+            content: '+ ';
+            color: var(--text-faint);
+        }
+
+        .br-label {
+            flex: 1;
+            display: flex;
+            align-items: baseline;
+            gap: 8px;
+        }
+
+        .br-tag {
+            font-family: var(--mono);
+            font-size: 9.5px;
+            color: var(--text-faint);
+            background: var(--bg-3);
+            padding: 2px 6px;
+            letter-spacing: 0.04em;
+        }
+
+        .br-value {
+            font-family: var(--mono);
+            font-size: 12.5px;
+            font-weight: 600;
+            color: var(--text);
+            white-space: nowrap;
+        }
+
+        .breakdown-divider {
+            height: 1px;
+            background: var(--line);
+            margin: 8px 0;
+        }
+
+        .breakdown-total {
+            display: flex;
+            justify-content: space-between;
+            padding: 12px 0 0;
+            border-top: 1px solid var(--line-2);
+            margin-top: 6px;
+            font-size: 13px;
+        }
+
+        .breakdown-total .br-label {
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+        }
+
+        .breakdown-total .br-value {
+            font-size: 16px;
+            color: var(--accent);
+            font-weight: 700;
+        }
+
+        .info-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .info-card {
+            background: var(--bg-3);
+            border: 1px solid var(--line);
+            padding: 14px;
+        }
+
+        .info-label {
+            font-family: var(--mono);
+            font-size: 10px;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            color: var(--text-faint);
+            margin-bottom: 5px;
+        }
+
+        .info-value {
+            font-family: var(--mono);
+            font-size: 16px;
+            font-weight: 600;
+        }
+
+        .info-value.accent {
+            color: var(--accent);
+        }
+
+        .info-sub {
+            font-size: 11px;
+            color: var(--text-dim);
+            margin-top: 2px;
+        }
+
+        .margin-bar {
+            height: 8px;
+            background: var(--bg-3);
+            border: 1px solid var(--line);
+            margin-top: 14px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .margin-bar-fill {
+            position: absolute;
+            top: 0;
+            left: 0;
+            height: 100%;
+            background: linear-gradient(90deg, var(--green), var(--accent));
+            transition: width 300ms ease;
+        }
+
+        .margin-bar-meta {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 6px;
+            font-family: var(--mono);
+            font-size: 10px;
+            color: var(--text-faint);
+            letter-spacing: 0.05em;
+        }
+
+        /* BUTTONS */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 12px 20px;
+            background: transparent;
+            border: 1px solid var(--line-2);
+            color: var(--text);
+            font-family: var(--sans);
+            font-size: 12px;
+            font-weight: 600;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            cursor: pointer;
+            transition: all 160ms ease;
+        }
+
+        .btn:hover {
+            border-color: var(--accent);
+            color: var(--accent);
+        }
+
+        .btn.primary {
+            background: var(--accent);
+            border-color: var(--accent);
+            color: var(--bg);
+        }
+
+        .btn.primary:hover {
+            background: var(--accent-2);
+            border-color: var(--accent-2);
+            color: var(--bg);
+        }
+
+        .btn.danger:hover {
+            border-color: var(--red);
+            color: var(--red);
+        }
+
+        .actions-row {
+            display: flex;
+            gap: 8px;
+            margin-top: 8px;
+            flex-wrap: wrap;
+        }
+
+        /* SAVED QUOTES */
+        .saved-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            max-height: 240px;
+            overflow-y: auto;
+        }
+
+        .saved-item {
+            background: var(--bg-3);
+            border: 1px solid var(--line);
+            padding: 10px 14px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .saved-item:hover {
+            border-color: var(--line-2);
+        }
+
+        .saved-info {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .saved-name {
+            font-size: 12.5px;
+            font-weight: 600;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .saved-meta {
+            font-family: var(--mono);
+            font-size: 10px;
+            color: var(--text-dim);
+            margin-top: 2px;
+        }
+
+        .saved-actions {
+            display: flex;
+            gap: 4px;
+            flex-shrink: 0;
+        }
+
+        .icon-btn {
+            width: 26px;
+            height: 26px;
+            background: transparent;
+            border: 1px solid var(--line);
+            color: var(--text-dim);
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 160ms ease;
+            padding: 0;
+        }
+
+        .icon-btn:hover {
+            border-color: var(--accent);
+            color: var(--accent);
+        }
+
+        .icon-btn.danger:hover {
+            border-color: var(--red);
+            color: var(--red);
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 20px 12px;
+            color: var(--text-faint);
+            font-size: 12px;
+            font-style: italic;
+            font-family: var(--serif);
+            border: 1px dashed var(--line);
+        }
+
+        /* MODAL */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(14, 13, 11, 0.85);
+            backdrop-filter: blur(6px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 100;
+            padding: 20px;
+        }
+
+        .modal-overlay.open {
+            display: flex;
+        }
+
+        .modal {
+            background: var(--bg-2);
+            border: 1px solid var(--line-2);
+            padding: 32px;
+            max-width: 440px;
+            width: 100%;
+        }
+
+        .modal h3 {
+            font-family: var(--serif);
+            font-size: 24px;
+            font-weight: 400;
+            margin-bottom: 8px;
+        }
+
+        .modal p {
+            color: var(--text-dim);
+            font-size: 13px;
+            margin-bottom: 20px;
+        }
+
+        .modal input {
+            margin-bottom: 16px;
+        }
+
+        .modal-actions {
+            display: flex;
+            gap: 10px;
+            justify-content: flex-end;
+        }
+
+        /* TOAST */
+        .toast {
+            position: fixed;
+            bottom: 24px;
+            left: 50%;
+            transform: translateX(-50%) translateY(100px);
+            background: var(--bg-2);
+            border: 1px solid var(--accent);
+            color: var(--text);
+            padding: 14px 24px;
+            font-family: var(--mono);
+            font-size: 12px;
+            font-weight: 600;
+            letter-spacing: 0.06em;
+            z-index: 200;
+            transition: transform 300ms cubic-bezier(0.34, 1.56, 0.64, 1);
+            opacity: 0;
+            text-transform: uppercase;
+        }
+
+        .toast.show {
+            transform: translateX(-50%) translateY(0);
+            opacity: 1;
+        }
+
+        .footer-note {
+            margin-top: 30px;
+            padding: 16px;
+            background: var(--bg-3);
+            border-left: 2px solid var(--accent);
+            font-size: 11px;
+            color: var(--text-dim);
+            line-height: 1.6;
+            font-family: var(--mono);
+        }
+
+        .footer-note strong {
+            color: var(--text);
+        }
+
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: var(--bg);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--line-2);
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--accent);
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(8px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .section {
+            animation: fadeIn 400ms ease backwards;
+        }
+
+        .section:nth-child(1) {
+            animation-delay: 50ms;
+        }
+
+        .section:nth-child(2) {
+            animation-delay: 100ms;
+        }
+
+        .section:nth-child(3) {
+            animation-delay: 150ms;
+        }
+
+        .section:nth-child(4) {
+            animation-delay: 200ms;
+        }
+
+        .section:nth-child(5) {
+            animation-delay: 250ms;
+        }
+
+        .section:nth-child(6) {
+            animation-delay: 300ms;
+        }
+
+        .section:nth-child(7) {
+            animation-delay: 350ms;
+        }
+
+        .row {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+        }
+
+        .row>* {
+            flex: 1;
+        }
+    </style>
+</head>
+
+<body>
+
+    <header>
+        <div class="brand">
+            <div class="brand-eyebrow">VR ARCHVIZ · PRICING STUDIO</div>
+            <h1>Quote <em>Calculator</em> for Sales</h1>
+            <p class="brand-sub">Live estimate from 3D modeling to fully interactive VR delivery. Anchored to India &
+                Dubai market data, May 2026.</p>
+        </div>
+        <div class="region-toggle">
+            <button id="region-in" class="active" onclick="setRegion('IN')">🇮🇳 India · INR</button>
+            <button id="region-ae" onclick="setRegion('AE')">🇦🇪 Dubai · AED</button>
+        </div>
+    </header>
+
+    <div class="main-grid">
+        <div class="inputs-pane">
+
+            <!-- SECTION 1: PROJECT TYPE -->
+            <section class="section">
+                <div class="section-header">
+                    <span class="section-num">01</span>
+                    <h2 class="section-title">Project Type</h2>
+                    <span class="section-hint">Visual reference</span>
+                </div>
+
+                <div class="field">
+                    <div class="field-label">
+                        <span class="field-name">Select project category</span>
+                        <span class="field-meta">Sets default area & rate</span>
+                    </div>
+                    <div class="visual-grid cols-5" id="grid-projectType">
+
+                        <button class="vcard active" data-val="apartment">
+                            <div class="vcard-img">
+                                <img src="https://images.unsplash.com/photo-1738168246881-40f35f8aba0a?auto=format&fit=crop&w=300&h=180&q=80" alt="Apartment">
+                                <span class="region-badge" data-in="MUMBAI" data-ae="DUBAI">MUMBAI</span>
+                            </div>
+                            <div class="vcard-body">
+                                <div class="vcard-name">Apartment</div>
+                                <div class="vcard-meta">800 sqft base</div>
+                            </div>
+                        </button>
+
+                        <button class="vcard" data-val="villa">
+                            <div class="vcard-img">
+                                <img src="https://images.unsplash.com/photo-1721815693498-cc28507c0ba2?auto=format&fit=crop&w=300&h=180&q=80" alt="Villa">
+                                <span class="region-badge" data-in="JAIPUR" data-ae="PALM JUMEIRAH">JAIPUR</span>
+                            </div>
+                            <div class="vcard-body">
+                                <div class="vcard-name">Villa</div>
+                                <div class="vcard-meta">3,500 sqft</div>
+                            </div>
+                        </button>
+
+                        <button class="vcard" data-val="residential">
+                            <div class="vcard-img">
+                                <img src="https://i.pinimg.com/1200x/b1/0d/85/b10d854209ed3c9b3915fb2079315f4d.jpg" alt="Residential">
+                                <span class="region-badge" data-in="BANGALORE" data-ae="MARINA">BANGALORE</span>
+                            </div>
+                            <div class="vcard-body">
+                                <div class="vcard-name">Multi-Unit</div>
+                                <div class="vcard-meta">8,000 sqft</div>
+                            </div>
+                        </button>
+
+                        <button class="vcard" data-val="commercial">
+                            <div class="vcard-img">
+                                <img src="https://images.unsplash.com/photo-1541447271487-09612b3f49f7?auto=format&fit=crop&w=300&h=180&q=80" alt="Commercial">
+                                <span class="region-badge" data-in="DELHI" data-ae="DUBAI MALL">DELHI</span>
+                            </div>
+                            <div class="vcard-body">
+                                <div class="vcard-name">Commercial</div>
+                                <div class="vcard-meta">5,000 sqft</div>
+                            </div>
+                        </button>
+
+                        <button class="vcard" data-val="master">
+                            <div class="vcard-img">
+                                <img src="https://i.pinimg.com/736x/28/54/2c/28542c954757c79d3e552da5ecf87aa5.jpg" alt="Masterplan">
+                                <span class="region-badge" data-in="HYDERABAD" data-ae="DUBAI SOUTH">HYDERABAD</span>
+                            </div>
+                            <div class="vcard-body">
+                                <div class="vcard-name">Master Plan</div>
+                                <div class="vcard-meta">25,000 sqft</div>
+                            </div>
+                        </button>
+
+                    </div>
+                </div>
+
+                <div class="row" style="margin-top: 22px;">
+                    <div class="field" style="margin-bottom: 0;">
+                        <div class="field-label">
+                            <span class="field-name">Total Area (sqft)</span>
+                            <span class="field-meta" id="area-meta">800</span>
+                        </div>
+                        <input type="number" id="area" value="800" min="100" step="100">
+                    </div>
+                    <div class="field" style="margin-bottom: 0;">
+                        <div class="field-label">
+                            <span class="field-name">Extra Scenes / Rooms</span>
+                            <span class="field-meta">Beyond base scope</span>
+                        </div>
+                        <input type="number" id="scenes" value="0" min="0" max="50">
+                    </div>
+                </div>
+
+                <div class="field" style="margin-top: 22px;">
+                    <div class="field-label">
+                        <span class="field-name">Complexity Tier</span>
+                        <span class="field-meta">₹/sqft · <strong id="rate-display">₹15</strong></span>
+                    </div>
+                    <div class="visual-grid cols-3" id="grid-complexity">
+
+                        <button class="vcard" data-val="basic">
+                            <div class="vcard-img">
+                                <img src="https://i.pinimg.com/1200x/ce/ed/49/ceed490b96ca638acd61b88f1ba1d1c6.jpg" alt="Basic 3D">
+                            </div>
+                            <div class="vcard-body">
+                                <div class="vcard-name">Basic</div>
+                                <div class="vcard-meta">₹5–15/sqft</div>
+                            </div>
+                        </button>
+
+                        <button class="vcard active" data-val="detailed">
+                            <div class="vcard-img">
+                                <img src="https://i.pinimg.com/1200x/15/18/d5/1518d5b6b3db6e826363660e56e9ce69.jpg" alt="Detailed">
+                            </div>
+                            <div class="vcard-body">
+                                <div class="vcard-name">Detailed</div>
+                                <div class="vcard-meta">₹8–25/sqft</div>
+                            </div>
+                        </button>
+
+                        <button class="vcard" data-val="premium">
+                            <div class="vcard-img">
+                                <img src="https://i.pinimg.com/736x/e6/eb/b7/e6ebb729d05843817189ab1bb3534440.jpg" alt="Premium">
+                            </div>
+                            <div class="vcard-body">
+                                <div class="vcard-name">Premium</div>
+                                <div class="vcard-meta">₹25–60/sqft</div>
+                            </div>
+                        </button>
+
+                    </div>
+                </div>
+            </section>
+
+            <!-- SECTION 2: SOURCE QUALITY -->
+            <section class="section">
+                <div class="section-header">
+                    <span class="section-num">02</span>
+                    <h2 class="section-title">Source Assets</h2>
+                    <span class="section-hint">Biggest cost lever</span>
+                </div>
+
+                <div class="field">
+                    <div class="field-label">
+                        <span class="field-name">What's the client providing?</span>
+                        <span class="field-meta">Multiplier · <strong id="source-mult">1.0×</strong></span>
+                    </div>
+                    <div class="visual-grid cols-3" id="grid-source">
+
+                        <button class="vcard" data-val="clean">
+                            <div class="vcard-img">
+                                <img src="https://i.pinimg.com/236x/f4/f2/a7/f4f2a730432fd40d3979bcbceb2fd9bf.jpg" alt="Clean BIM">
+                            </div>
+                            <div class="vcard-body">
+                                <div class="vcard-name">Clean BIM</div>
+                                <div class="vcard-meta">× 0.7 (less work)</div>
+                            </div>
+                        </button>
+
+                        <button class="vcard active" data-val="mixed">
+                            <div class="vcard-img">
+                                <img src="https://i.pinimg.com/736x/7f/47/63/7f4763aa21711271199bd19d665a3a36.jpg" alt="Mixed CAD">
+                            </div>
+                            <div class="vcard-body">
+                                <div class="vcard-name">CAD + sketches</div>
+                                <div class="vcard-meta">× 1.0 (standard)</div>
+                            </div>
+                        </button>
+
+                        <button class="vcard" data-val="sketches">
+                            <div class="vcard-img">
+                                <img src="https://i.pinimg.com/1200x/c9/c2/47/c9c24715a82b9d5754c2615cafe00fcd.jpg" alt="Sketches">
+                            </div>
+                            <div class="vcard-body">
+                                <div class="vcard-name">Sketches only</div>
+                                <div class="vcard-meta">× 1.6 (re-model)</div>
+                            </div>
+                        </button>
+
+                    </div>
+                </div>
+            </section>
+
+            <!-- SECTION 3: PLATFORM -->
+            <section class="section">
+                <div class="section-header">
+                    <span class="section-num">03</span>
+                    <h2 class="section-title">VR Platform</h2>
+                    <span class="section-hint">Determines fidelity ceiling</span>
+                </div>
+
+                <div class="field">
+                    <div class="field-label">
+                        <span class="field-name">Delivery target</span>
+                        <span class="field-meta">Multiplier · <strong id="platform-mult">1.5×</strong></span>
+                    </div>
+                    <div class="visual-grid cols-5" id="grid-platform">
+
+                        <button class="vcard" data-val="webxr">
+                            <div class="vcard-img">
+                                <img src="https://images.unsplash.com/photo-1573867639040-6dd25fa5f597?auto=format&fit=crop&w=300&h=180&q=80" alt="Web Browser">
+                            </div>
+                            <div class="vcard-body">
+                                <div class="vcard-name">WebXR</div>
+                                <div class="vcard-meta">× 1.0 · browser</div>
+                            </div>
+                        </button>
+
+                        <button class="vcard" data-val="360">
+                            <div class="vcard-img">
+                                <img src="https://images.unsplash.com/photo-1520697830682-bbb6e85e2b0b?auto=format&fit=crop&w=300&h=180&q=80" alt="360 Tour">
+                            </div>
+                            <div class="vcard-body">
+                                <div class="vcard-name">360° Tour</div>
+                                <div class="vcard-meta">× 1.2 · panoramic</div>
+                            </div>
+                        </button>
+
+                        <button class="vcard active" data-val="quest">
+                            <div class="vcard-img">
+                                <img src="https://images.unsplash.com/photo-1593508512255-86ab42a8e620?auto=format&fit=crop&w=300&h=180&q=80" alt="Quest">
+                            </div>
+                            <div class="vcard-body">
+                                <div class="vcard-name">Quest Standalone</div>
+                                <div class="vcard-meta">× 1.5 · wireless</div>
+                            </div>
+                        </button>
+
+                        <button class="vcard" data-val="pc">
+                            <div class="vcard-img">
+                                <img src="https://images.unsplash.com/photo-1626218174358-7769486c4b79?auto=format&fit=crop&w=300&h=180&q=80" alt="PC Tethered">
+                            </div>
+                            <div class="vcard-body">
+                                <div class="vcard-name">PC-Tethered</div>
+                                <div class="vcard-meta">× 2.0 · Unreal HDRP</div>
+                            </div>
+                        </button>
+
+                        <button class="vcard" data-val="multi">
+                            <div class="vcard-img">
+                                <img src="https://images.unsplash.com/photo-1595303526913-c7037797ebe7?auto=format&fit=crop&w=300&h=180&q=80" alt="Multiple Devices">
+                            </div>
+                            <div class="vcard-body">
+                                <div class="vcard-name">Multi-Platform</div>
+                                <div class="vcard-meta">× 2.5 · all targets</div>
+                            </div>
+                        </button>
+
+                    </div>
+                </div>
+            </section>
+
+            <!-- SECTION 4: INTERACTIVITY -->
+            <section class="section">
+                <div class="section-header">
+                    <span class="section-num">04</span>
+                    <h2 class="section-title">Interactivity Depth</h2>
+                    <span class="section-hint">Walkthrough vs configurator</span>
+                </div>
+
+                <div class="field">
+                    <div class="field-label">
+                        <span class="field-name">Interaction level</span>
+                        <span class="field-meta">Adder · <strong id="interact-pct">+20%</strong></span>
+                    </div>
+                    <div class="visual-grid cols-6" id="grid-interactivity">
+
+                        <button class="vcard" data-val="none">
+                            <div class="vcard-img">
+                                <img src="https://images.unsplash.com/photo-1546629313-ea9c287a8b9f?auto=format&fit=crop&w=300&h=180&q=80" alt="Walkthrough">
+                            </div>
+                            <div class="vcard-body">
+                                <div class="vcard-name">Walkthrough</div>
+                                <div class="vcard-meta">+ 0% · passive</div>
+                            </div>
+                        </button>
+
+                        <button class="vcard active" data-val="basic">
+                            <div class="vcard-img">
+                                <img src="https://images.unsplash.com/photo-1599739291060-4578e77dac5d?auto=format&fit=crop&w=300&h=180&q=80" alt="Basic Interaction">
+                            </div>
+                            <div class="vcard-body">
+                                <div class="vcard-name">Basic</div>
+                                <div class="vcard-meta">+ 20% · doors, lights</div>
+                            </div>
+                        </button>
+
+                        <button class="vcard" data-val="materials">
+                            <div class="vcard-img">
+                                <img src="https://images.unsplash.com/photo-1649930536248-df58fd1f54f8?auto=format&fit=crop&w=300&h=180&q=80" alt="Materials">
+                            </div>
+                            <div class="vcard-body">
+                                <div class="vcard-name">Materials</div>
+                                <div class="vcard-meta">+ 50% · swap finishes</div>
+                            </div>
+                        </button>
+
+                        <button class="vcard" data-val="furniture">
+                            <div class="vcard-img">
+                                <img src="https://images.unsplash.com/photo-1555041469-a586c61ea9bc?auto=format&fit=crop&w=300&h=180&q=80" alt="Furniture">
+                            </div>
+                            <div class="vcard-body">
+                                <div class="vcard-name">Furniture</div>
+                                <div class="vcard-meta">+ 80% · swap pieces</div>
+                            </div>
+                        </button>
+
+                        <button class="vcard" data-val="daynight">
+                            <div class="vcard-img">
+                                <img src="https://i.pinimg.com/236x/d4/76/4c/d4764c4b16c846aff74a54d708fa5a13.jpg" alt="Day/Night">
+                            </div>
+                            <div class="vcard-body">
+                                <div class="vcard-name">Day/Night</div>
+                                <div class="vcard-meta">+ 35% · time of day</div>
+                            </div>
+                        </button>
+
+                        <button class="vcard" data-val="configurator">
+                            <div class="vcard-img">
+                                <img src="https://images.unsplash.com/photo-1551288049-bebda4e38f71?auto=format&fit=crop&w=300&h=180&q=80" alt="Configurator">
+                            </div>
+                            <div class="vcard-body">
+                                <div class="vcard-name">Configurator</div>
+                                <div class="vcard-meta">+ 160% · everything</div>
+                            </div>
+                        </button>
+
+                    </div>
+                </div>
+            </section>
+
+            <!-- SECTION 5: FEATURES -->
+            <section class="section">
+                <div class="section-header">
+                    <span class="section-num">05</span>
+                    <h2 class="section-title">Feature Adders</h2>
+                    <span class="section-hint">Stack as needed</span>
+                </div>
+
+                <div class="check-grid">
+
+                    <div class="check-card" data-feat="multiplayer" data-pct="40">
+                        <div class="check-icon">
+                            <img src="https://images.unsplash.com/photo-1493711662062-fa541adb3fc8?auto=format&fit=crop&w=64&h=64&q=80" alt="Multiplayer">
+                        </div>
+                        <div class="check-content">
+                            <div class="check-name">Multiplayer</div>
+                            <div class="check-meta">+ 40% · co-viewing</div>
+                        </div>
+                    </div>
+
+                    <div class="check-card" data-feat="audio" data-pct="7">
+                        <div class="check-icon">
+                            <img src="https://images.unsplash.com/photo-1484704849700-f032a568e944?auto=format&fit=crop&w=64&h=64&q=80" alt="Audio">
+                        </div>
+                        <div class="check-content">
+                            <div class="check-name">Spatial Audio</div>
+                            <div class="check-meta">+ 7% · sound design</div>
+                        </div>
+                    </div>
+
+                    <div class="check-card" data-feat="uiux" data-pct="12">
+                        <div class="check-icon">
+                            <img src="https://images.unsplash.com/photo-1558655146-d09347e92766?auto=format&fit=crop&w=64&h=64&q=80" alt="UI/UX">
+                        </div>
+                        <div class="check-content">
+                            <div class="check-name">Custom VR UI</div>
+                            <div class="check-meta">+ 12% · branded menus</div>
+                        </div>
+                    </div>
+
+                    <div class="check-card" data-feat="measure" data-pct="7">
+                        <div class="check-icon">
+                            <img src="https://images.unsplash.com/photo-1529651795107-e5a141e34843?auto=format&fit=crop&w=64&h=64&q=80" alt="Measure">
+                        </div>
+                        <div class="check-content">
+                            <div class="check-name">Measure Tools</div>
+                            <div class="check-meta">+ 7% · in-VR annotate</div>
+                        </div>
+                    </div>
+
+                    <div class="check-card" data-feat="screenshot" data-pct="4">
+                        <div class="check-icon">
+                            <img src="https://images.unsplash.com/photo-1516035069371-29a1b244cc32?auto=format&fit=crop&w=64&h=64&q=80" alt="Screenshot">
+                        </div>
+                        <div class="check-content">
+                            <div class="check-name">Screenshot</div>
+                            <div class="check-meta">+ 4% · capture & share</div>
+                        </div>
+                    </div>
+
+                    <div class="check-card" data-feat="cloud" data-pct="30">
+                        <div class="check-icon">
+                            <img src="https://images.unsplash.com/photo-1667984390538-3dea7a3fe33d?auto=format&fit=crop&w=64&h=64&q=80" alt="Cloud">
+                        </div>
+                        <div class="check-content">
+                            <div class="check-name">Cloud Streaming</div>
+                            <div class="check-meta">+ 30% · CloudXR</div>
+                        </div>
+                    </div>
+
+                    <div class="check-card" data-feat="minimap" data-pct="6">
+                        <div class="check-icon">
+                            <img src="https://images.unsplash.com/photo-1604357209793-fca5dca89f97?auto=format&fit=crop&w=64&h=64&q=80" alt="Minimap">
+                        </div>
+                        <div class="check-content">
+                            <div class="check-name">Floor-plan Map</div>
+                            <div class="check-meta">+ 6% · in-VR nav</div>
+                        </div>
+                    </div>
+
+                    <div class="check-card" data-feat="localize" data-pct="7">
+                        <div class="check-icon">
+                            <img src="https://images.unsplash.com/photo-1614730321146-b6fa6a46bcb4?auto=format&fit=crop&w=64&h=64&q=80" alt="Localize">
+                        </div>
+                        <div class="check-content">
+                            <div class="check-name">EN + Arabic UI</div>
+                            <div class="check-meta">+ 7% · dual language</div>
+                        </div>
+                    </div>
+
+                </div>
+            </section>
+
+            <!-- SECTION 6: TERMS -->
+            <section class="section">
+                <div class="section-header">
+                    <span class="section-num">06</span>
+                    <h2 class="section-title">Project Terms</h2>
+                    <span class="section-hint">Revisions, rush, margin</span>
+                </div>
+
+                <div class="row">
+                    <div class="field" style="margin-bottom: 0;">
+                        <div class="field-label">
+                            <span class="field-name">Revision Rounds</span>
+                            <span class="field-meta">2 included · <strong id="rev-extra">+0%</strong></span>
+                        </div>
+                        <input type="number" id="revisions" value="2" min="1" max="10">
+                    </div>
+                    <div class="field" style="margin-bottom: 0;">
+                        <div class="field-label">
+                            <span class="field-name">License Pass-through</span>
+                            <span class="field-meta">Assets, Megascans</span>
+                        </div>
+                        <input type="number" id="licensing" value="0" min="0" step="5000" placeholder="0">
+                    </div>
+                </div>
+
+                <div class="field" style="margin-top: 22px;">
+                    <div class="toggle-row" onclick="toggleRush()">
+                        <div>
+                            <div class="toggle-label">Rush Timeline</div>
+                            <div class="toggle-desc">+ 40% fee · compresses delivery ~30%</div>
+                        </div>
+                        <div class="toggle-switch" id="rush-switch"></div>
+                    </div>
+                </div>
+
+                <div class="field" style="margin-top: 16px;">
+                    <div class="field-label">
+                        <span class="field-name">Target Margin</span>
+                        <span class="field-meta"><strong id="margin-pct">40%</strong> gross · <strong
+                                id="margin-mult">1.67×</strong></span>
+                    </div>
+                    <input type="range" id="margin" min="20" max="65" value="40" step="1">
+                    <div
+                        style="display:flex;justify-content:space-between;font-family:var(--mono);font-size:10px;color:var(--text-faint);margin-top:4px;letter-spacing:.05em;">
+                        <span>20% cutthroat</span><span>40% healthy</span><span>65% boutique</span>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SECTION 7: ADD-ONS -->
+            <section class="section">
+                <div class="section-header">
+                    <span class="section-num">07</span>
+                    <h2 class="section-title">Recurring Add-Ons</h2>
+                    <span class="section-hint">Billed separately</span>
+                </div>
+
+                <div class="row">
+                    <div class="field" style="margin-bottom: 0;">
+                        <div class="field-label">
+                            <span class="field-name">Hardware Loaners</span>
+                            <span class="field-meta">Quest headsets</span>
+                        </div>
+                        <input type="number" id="hardware" value="0" min="0" max="20" placeholder="0">
+                    </div>
+                    <div class="field" style="margin-bottom: 0;">
+                        <div class="field-label">
+                            <span class="field-name">Hosting Months</span>
+                            <span class="field-meta">WebXR / cloud</span>
+                        </div>
+                        <input type="number" id="hosting" value="0" min="0" max="36">
+                    </div>
+                    <div class="field" style="margin-bottom: 0;">
+                        <div class="field-label">
+                            <span class="field-name">Maintenance %</span>
+                            <span class="field-meta">of project/yr</span>
+                        </div>
+                        <input type="number" id="maintenance" value="0" min="0" max="30" step="5">
+                    </div>
+                </div>
+            </section>
+
+        </div>
+
+        <!-- OUTPUT PANE -->
+        <div class="output-pane" id="output-pane">
+            <div class="output-eyebrow">Live Estimate</div>
+            <h2 class="output-title">Quote Summary</h2>
+
+            <div class="price-block">
+                <div class="price-label">Project Quote (One-time)</div>
+                <div class="price-amount" id="final-price">—</div>
+                <div class="price-range">Market range: <span id="market-range">—</span></div>
+            </div>
+
+            <div class="info-grid">
+                <div class="info-card">
+                    <div class="info-label">Timeline</div>
+                    <div class="info-value accent" id="timeline">— weeks</div>
+                    <div class="info-sub" id="timeline-sub">Standard delivery</div>
+                </div>
+                <div class="info-card">
+                    <div class="info-label">Est. Internal Hours</div>
+                    <div class="info-value" id="hours">—</div>
+                    <div class="info-sub" id="team-size">Team estimate</div>
+                </div>
+            </div>
+
+            <div class="breakdown-section">
+                <div class="breakdown-header">Build-up</div>
+                <div class="breakdown-row">
+                    <span class="br-label">Base modeling <span class="br-tag" id="bd-base-tag">area × rate</span></span>
+                    <span class="br-value" id="bd-base">—</span>
+                </div>
+                <div class="breakdown-row dimmed">
+                    <span class="br-label">Platform multiplier <span class="br-tag" id="bd-plat-tag">×1.0</span></span>
+                    <span class="br-value" id="bd-plat">—</span>
+                </div>
+                <div class="breakdown-row dimmed">
+                    <span class="br-label">Interactivity adder <span class="br-tag" id="bd-int-tag">+0%</span></span>
+                    <span class="br-value" id="bd-int">—</span>
+                </div>
+                <div class="breakdown-row dimmed">
+                    <span class="br-label">Feature adders <span class="br-tag" id="bd-feat-tag">+0%</span></span>
+                    <span class="br-value" id="bd-feat">—</span>
+                </div>
+                <div class="breakdown-row dimmed">
+                    <span class="br-label">Extra scenes <span class="br-tag" id="bd-scn-tag">0 rooms</span></span>
+                    <span class="br-value" id="bd-scn">—</span>
+                </div>
+                <div class="breakdown-row dimmed">
+                    <span class="br-label">License pass-through</span>
+                    <span class="br-value" id="bd-lic">—</span>
+                </div>
+                <div class="breakdown-row dimmed">
+                    <span class="br-label">Extra revisions</span>
+                    <span class="br-value" id="bd-rev">—</span>
+                </div>
+                <div class="breakdown-row dimmed">
+                    <span class="br-label">Rush fee</span>
+                    <span class="br-value" id="bd-rush">—</span>
+                </div>
+                <div class="breakdown-divider"></div>
+                <div class="breakdown-row">
+                    <span class="br-label">Internal cost subtotal</span>
+                    <span class="br-value" id="bd-subtotal">—</span>
+                </div>
+                <div class="breakdown-row">
+                    <span class="br-label">Margin (×<span id="bd-margin-mult">1.67</span>)</span>
+                    <span class="br-value" id="bd-margin">—</span>
+                </div>
+                <div class="breakdown-total">
+                    <span class="br-label">Final Quote</span>
+                    <span class="br-value" id="bd-final">—</span>
+                </div>
+            </div>
+
+            <div class="breakdown-section">
+                <div class="breakdown-header">Recurring Revenue</div>
+                <div class="breakdown-row">
+                    <span class="br-label">Hardware loaner / month</span>
+                    <span class="br-value" id="bd-hw">—</span>
+                </div>
+                <div class="breakdown-row">
+                    <span class="br-label">Hosting / month</span>
+                    <span class="br-value" id="bd-host">—</span>
+                </div>
+                <div class="breakdown-row">
+                    <span class="br-label">Annual maintenance</span>
+                    <span class="br-value" id="bd-maint">—</span>
+                </div>
+            </div>
+
+            <div class="breakdown-section">
+                <div class="breakdown-header">Margin Check</div>
+                <div class="margin-bar">
+                    <div class="margin-bar-fill" id="margin-fill" style="width:40%"></div>
+                </div>
+                <div class="margin-bar-meta">
+                    <span>20%</span>
+                    <span id="margin-floor-note">Floor: 35% IN · 45% AE</span>
+                    <span>65%</span>
+                </div>
+            </div>
+
+            <div class="actions-row">
+                <button class="btn primary" onclick="openSaveModal()">💾 Save Quote</button>
+                <button class="btn" onclick="exportSummary()">📋 Copy Summary</button>
+                <button class="btn danger" onclick="resetAll()">↺ Reset</button>
+            </div>
+
+            <div class="breakdown-section" style="margin-top: 28px;">
+                <div class="breakdown-header">Saved Quotes</div>
+                <div class="saved-list" id="saved-list"></div>
+            </div>
+
+            <div class="footer-note">
+                <strong>Caveats.</strong> Quotes reflect May 2026 market data: ₹83 = $1, AED 23 = ₹1. Validate against
+                your first 3 closed projects in a new tier. Margin below floor triggers manager approval. Add-on SKUs
+                billed separately.
+            </div>
+
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="save-modal">
+        <div class="modal">
+            <h3>Save this quote</h3>
+            <p>Name this quote so your team can find it later (e.g. "Emaar Marina Villa — Round 1").</p>
+            <input type="text" id="quote-name" placeholder="Quote name" maxlength="80">
+            <div class="modal-actions">
+                <button class="btn" onclick="closeSaveModal()">Cancel</button>
+                <button class="btn primary" onclick="confirmSave()">Save</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="toast" id="toast"></div>
+
+    <script>
+        const state = {
+            region: 'IN',
+            projectType: 'apartment',
+            area: 800,
+            scenes: 0,
+            complexity: 'detailed',
+            source: 'mixed',
+            platform: 'quest',
+            interactivity: 'basic',
+            features: { multiplayer: false, audio: false, uiux: false, measure: false, screenshot: false, cloud: false, minimap: false, localize: false },
+            revisions: 2,
+            licensing: 0,
+            rush: false,
+            margin: 40,
+            hardware: 0,
+            hosting: 0,
+            maintenance: 0
+        };
+
+        const PROJECT_DEFAULTS = {
+            apartment: { area: 800, rates: { basic: 8, detailed: 15, premium: 28 } },
+            villa: { area: 3500, rates: { basic: 10, detailed: 18, premium: 32 } },
+            residential: { area: 8000, rates: { basic: 12, detailed: 22, premium: 40 } },
+            commercial: { area: 5000, rates: { basic: 12, detailed: 22, premium: 40 } },
+            master: { area: 25000, rates: { basic: 15, detailed: 28, premium: 55 } }
+        };
+
+        const SOURCE_MULT = { clean: 0.7, mixed: 1.0, sketches: 1.6 };
+        const PLATFORM_MULT = { webxr: 1.0, '360': 1.2, quest: 1.5, pc: 2.0, multi: 2.5 };
+        const INTERACTIVITY_PCT = { none: 0, basic: 20, materials: 50, furniture: 80, daynight: 35, configurator: 160 };
+        const FEATURE_PCT = { multiplayer: 40, audio: 7, uiux: 12, measure: 7, screenshot: 4, cloud: 30, minimap: 6, localize: 7 };
+        const SCENE_COST_INR = { basic: 18000, detailed: 30000, premium: 55000 };
+
+        const TIMELINE_BASE = {
+            apartment: { webxr: 2, '360': 2.5, quest: 4, pc: 5, multi: 6 },
+            villa: { webxr: 3, '360': 3.5, quest: 5, pc: 6.5, multi: 8 },
+            residential: { webxr: 5, '360': 6, quest: 8, pc: 11, multi: 13 },
+            commercial: { webxr: 4, '360': 5, quest: 6.5, pc: 8, multi: 10 },
+            master: { webxr: 7, '360': 9, quest: 11, pc: 16, multi: 20 }
+        };
+
+        const ADDON_RATES_INR = { hardware: 5500, hosting: 30000 };
+        const ADDON_RATES_AED = { hardware: 400, hosting: 3000 };
+        const BLENDED_HR_INR = 1500;
+        const INR_TO_AED = 1 / 23;
+
+        const $ = sel => document.querySelector(sel);
+        const $$ = sel => document.querySelectorAll(sel);
+
+        function fmt(n, region) {
+            if (!isFinite(n)) return '—';
+            if (region === 'AE') return 'AED ' + Math.round(n).toLocaleString('en-AE');
+            return '₹' + Math.round(n).toLocaleString('en-IN');
+        }
+
+        function fmtRange(low, high, region) {
+            return fmt(low, region) + ' – ' + fmt(high, region);
+        }
+
+        function showToast(msg) {
+            const t = $('#toast');
+            t.textContent = msg;
+            t.classList.add('show');
+            setTimeout(() => t.classList.remove('show'), 2200);
+        }
+
+        function setRegion(r) {
+            state.region = r;
+            $('#region-in').classList.toggle('active', r === 'IN');
+            $('#region-ae').classList.toggle('active', r === 'AE');
+            // Update region badges on project type cards
+            document.querySelectorAll('.region-badge').forEach(el => {
+                el.textContent = r === 'IN' ? el.dataset.in : el.dataset.ae;
+            });
+            render();
+        }
+
+        function bindVisualGrid(id, key, onChange) {
+            const root = $('#' + id);
+            if (!root) return;
+            root.querySelectorAll('.vcard').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    root.querySelectorAll('.vcard').forEach(b => b.classList.remove('active'));
+                    btn.classList.add('active');
+                    state[key] = btn.dataset.val;
+                    if (onChange) onChange();
+                    render();
+                });
+            });
+        }
+
+        bindVisualGrid('grid-projectType', 'projectType', () => {
+            state.area = PROJECT_DEFAULTS[state.projectType].area;
+            $('#area').value = state.area;
+        });
+        bindVisualGrid('grid-complexity', 'complexity');
+        bindVisualGrid('grid-source', 'source');
+        bindVisualGrid('grid-platform', 'platform');
+        bindVisualGrid('grid-interactivity', 'interactivity');
+
+        ['area', 'scenes', 'revisions', 'licensing', 'hardware', 'hosting', 'maintenance'].forEach(id => {
+            $('#' + id).addEventListener('input', e => {
+                state[id] = parseFloat(e.target.value) || 0;
+                render();
+            });
+        });
+
+        $('#margin').addEventListener('input', e => {
+            state.margin = parseInt(e.target.value);
+            render();
+        });
+
+        $$('.check-card').forEach(card => {
+            card.addEventListener('click', () => {
+                const feat = card.dataset.feat;
+                state.features[feat] = !state.features[feat];
+                card.classList.toggle('checked', state.features[feat]);
+                render();
+            });
+        });
+
+        function toggleRush() {
+            state.rush = !state.rush;
+            $('#rush-switch').classList.toggle('on', state.rush);
+            render();
+        }
+
+        function calculate() {
+            const rate = PROJECT_DEFAULTS[state.projectType].rates[state.complexity];
+            const base = state.area * rate * SOURCE_MULT[state.source];
+            const platMult = PLATFORM_MULT[state.platform];
+            const afterPlat = base * platMult;
+            const intPct = INTERACTIVITY_PCT[state.interactivity];
+
+            let featPct = 0;
+            for (const [k, v] of Object.entries(state.features)) {
+                if (v) featPct += FEATURE_PCT[k];
+            }
+
+            const afterAdders = afterPlat * (1 + intPct / 100 + featPct / 100);
+            const sceneCost = state.scenes * SCENE_COST_INR[state.complexity];
+            let withScenes = afterAdders + sceneCost;
+            const licensing = state.licensing;
+            withScenes += licensing;
+
+            const extraRev = Math.max(0, state.revisions - 2);
+            const revMult = 1 + extraRev * 0.10;
+            let withRev = withScenes * revMult;
+            const revCost = withRev - withScenes;
+
+            const rushMult = state.rush ? 1.40 : 1.0;
+            let internalCost = withRev * rushMult;
+            const rushCost = internalCost - withRev;
+
+            const marginMult = 1 / (1 - state.margin / 100);
+            const finalQuote = internalCost * marginMult;
+
+            const conv = state.region === 'AE' ? INR_TO_AED : 1;
+
+            const baseWeeks = TIMELINE_BASE[state.projectType][state.platform];
+            let weeks = baseWeeks;
+            weeks *= (1 + intPct / 200);
+            weeks *= (1 + featPct / 250);
+            if (state.source === 'sketches') weeks *= 1.25;
+            if (state.source === 'clean') weeks *= 0.85;
+            if (state.rush) weeks *= 0.7;
+
+            const hours = Math.round(internalCost / BLENDED_HR_INR);
+
+            const addon = state.region === 'AE' ? ADDON_RATES_AED : ADDON_RATES_INR;
+            const hwCost = state.hardware * addon.hardware;
+            const hostCost = state.hosting * addon.hosting;
+            const maintCost = (finalQuote * conv) * (state.maintenance / 100);
+
+            const rangeLow = finalQuote * conv * 0.75;
+            const rangeHigh = finalQuote * conv * 1.30;
+
+            return { rate, base, platMult, intPct, featPct, afterPlat, sceneCost, licensing, revCost, rushCost, internalCost, marginMult, finalQuote, weeks, hours, hwCost, hostCost, maintCost, rangeLow, rangeHigh, conv };
+        }
+
+        function render() {
+            const c = calculate();
+            const r = state.region;
+
+            $('#area-meta').textContent = state.area.toLocaleString() + ' sqft';
+            $('#rate-display').textContent = '₹' + c.rate + '/sqft';
+            $('#source-mult').textContent = SOURCE_MULT[state.source] + '×';
+            $('#platform-mult').textContent = c.platMult + '×';
+            $('#interact-pct').textContent = '+' + c.intPct + '%';
+
+            const extraRev = Math.max(0, state.revisions - 2);
+            $('#rev-extra').textContent = '+' + (extraRev * 10) + '%';
+
+            $('#margin-pct').textContent = state.margin + '%';
+            $('#margin-mult').textContent = c.marginMult.toFixed(2) + '×';
+            $('#bd-margin-mult').textContent = c.marginMult.toFixed(2);
+
+            $('#final-price').textContent = fmt(c.finalQuote * c.conv, r);
+            $('#market-range').textContent = fmtRange(c.rangeLow, c.rangeHigh, r);
+
+            $('#timeline').textContent = c.weeks.toFixed(1) + ' weeks';
+            $('#timeline-sub').textContent = state.rush ? 'Rush schedule' : 'Standard delivery';
+
+            $('#hours').textContent = c.hours.toLocaleString() + ' hrs';
+            const peopleEst = Math.max(1, Math.round(c.hours / (c.weeks * 40)));
+            $('#team-size').textContent = peopleEst + ' person team avg';
+
+            $('#bd-base').textContent = fmt(c.base * c.conv, r);
+            $('#bd-base-tag').textContent = state.area + ' × ₹' + c.rate + ' × ' + SOURCE_MULT[state.source];
+
+            $('#bd-plat').textContent = fmt((c.afterPlat - c.base) * c.conv, r);
+            $('#bd-plat-tag').textContent = '× ' + c.platMult;
+
+            const intCost = c.afterPlat * (c.intPct / 100);
+            $('#bd-int').textContent = fmt(intCost * c.conv, r);
+            $('#bd-int-tag').textContent = '+ ' + c.intPct + '%';
+
+            const featCost = c.afterPlat * (c.featPct / 100);
+            $('#bd-feat').textContent = fmt(featCost * c.conv, r);
+            $('#bd-feat-tag').textContent = '+ ' + c.featPct + '%';
+
+            $('#bd-scn').textContent = fmt(c.sceneCost * c.conv, r);
+            $('#bd-scn-tag').textContent = state.scenes + ' extra';
+
+            $('#bd-lic').textContent = fmt(c.licensing * c.conv, r);
+            $('#bd-rev').textContent = fmt(c.revCost * c.conv, r);
+            $('#bd-rush').textContent = state.rush ? fmt(c.rushCost * c.conv, r) : '—';
+
+            $('#bd-subtotal').textContent = fmt(c.internalCost * c.conv, r);
+            $('#bd-margin').textContent = fmt((c.finalQuote - c.internalCost) * c.conv, r);
+            $('#bd-final').textContent = fmt(c.finalQuote * c.conv, r);
+
+            $('#bd-hw').textContent = state.hardware > 0 ? fmt(c.hwCost, r) + '/mo' : '—';
+            $('#bd-host').textContent = state.hosting > 0 ? fmt(c.hostCost, r) + ' total' : '—';
+            $('#bd-maint').textContent = state.maintenance > 0 ? fmt(c.maintCost, r) + '/yr' : '—';
+
+            const marginPercent = ((state.margin - 20) / (65 - 20)) * 100;
+            $('#margin-fill').style.width = Math.max(0, Math.min(100, marginPercent)) + '%';
+
+            const floorOk = (r === 'IN' && state.margin >= 35) || (r === 'AE' && state.margin >= 45);
+            $('#margin-floor-note').textContent = floorOk ? '✓ Above floor' : (r === 'IN' ? '⚠ Below 35% floor' : '⚠ Below 45% floor');
+            $('#margin-floor-note').style.color = floorOk ? 'var(--green)' : 'var(--red)';
+        }
+
+        function openSaveModal() {
+            $('#save-modal').classList.add('open');
+            const defaultName = `${state.projectType} · ${state.platform} · ${new Date().toLocaleDateString()}`;
+            $('#quote-name').value = defaultName;
+            $('#quote-name').focus();
+            $('#quote-name').select();
+        }
+
+        function closeSaveModal() { $('#save-modal').classList.remove('open'); }
+
+        async function confirmSave() {
+            const name = $('#quote-name').value.trim();
+            if (!name) return showToast('Enter a name');
+
+            const c = calculate();
+            const quote = {
+                name,
+                state: JSON.parse(JSON.stringify(state)),
+                snapshot: {
+                    finalQuote: c.finalQuote * c.conv,
+                    region: state.region,
+                    weeks: c.weeks,
+                    date: new Date().toISOString()
+                }
+            };
+
+            const key = 'quote-' + Date.now();
+
+            try {
+                await window.storage.set(key, JSON.stringify(quote));
+                showToast('Quote saved');
+                closeSaveModal();
+                loadSavedList();
+            } catch (e) {
+                showToast('Save failed');
+            }
+        }
+
+        async function loadSavedList() {
+            const list = $('#saved-list');
+            list.innerHTML = '';
+
+            try {
+                const result = await window.storage.list('quote-');
+                if (!result || !result.keys || result.keys.length === 0) {
+                    list.innerHTML = '<div class="empty-state">No saved quotes yet</div>';
+                    return;
+                }
+
+                const quotes = [];
+                for (const key of result.keys) {
+                    try {
+                        const r = await window.storage.get(key);
+                        if (r && r.value) {
+                            quotes.push({ key, quote: JSON.parse(r.value) });
+                        }
+                    } catch (e) { }
+                }
+
+                quotes.sort((a, b) => new Date(b.quote.snapshot.date) - new Date(a.quote.snapshot.date));
+
+                for (const { key, quote } of quotes) {
+                    const item = document.createElement('div');
+                    item.className = 'saved-item';
+                    const dateStr = new Date(quote.snapshot.date).toLocaleDateString();
+                    const priceStr = fmt(quote.snapshot.finalQuote, quote.snapshot.region);
+                    item.innerHTML = `
+        <div class="saved-info">
+          <div class="saved-name">${escapeHtml(quote.name)}</div>
+          <div class="saved-meta">${priceStr} · ${quote.snapshot.weeks.toFixed(1)}w · ${dateStr}</div>
+        </div>
+        <div class="saved-actions">
+          <button class="icon-btn" title="Load" onclick="loadQuote('${key}')">
+            <svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M3 6L6 9L9 6M6 9V3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+          </button>
+          <button class="icon-btn danger" title="Delete" onclick="deleteQuote('${key}')">
+            <svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M3 3L9 9M9 3L3 9" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+          </button>
+        </div>
+      `;
+                    list.appendChild(item);
+                }
+            } catch (e) {
+                list.innerHTML = '<div class="empty-state">Storage unavailable</div>';
+            }
+        }
+
+        function escapeHtml(s) {
+            return s.replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+        }
+
+        async function loadQuote(key) {
+            try {
+                const r = await window.storage.get(key);
+                if (!r || !r.value) return showToast('Not found');
+                const quote = JSON.parse(r.value);
+                Object.assign(state, quote.state);
+                applyStateToUI();
+                render();
+                showToast('Quote loaded');
+            } catch (e) { showToast('Load failed'); }
+        }
+
+        async function deleteQuote(key) {
+            if (!confirm('Delete this saved quote?')) return;
+            try {
+                await window.storage.delete(key);
+                loadSavedList();
+                showToast('Deleted');
+            } catch (e) { showToast('Delete failed'); }
+        }
+
+        function applyStateToUI() {
+            setRegion(state.region);
+
+            ['projectType', 'complexity', 'source', 'platform', 'interactivity'].forEach(key => {
+                const root = $('#grid-' + key);
+                if (root) {
+                    root.querySelectorAll('.vcard').forEach(b => {
+                        b.classList.toggle('active', b.dataset.val === state[key]);
+                    });
+                }
+            });
+
+            ['area', 'scenes', 'revisions', 'licensing', 'hardware', 'hosting', 'maintenance'].forEach(id => {
+                if ($('#' + id)) $('#' + id).value = state[id];
+            });
+
+            $('#margin').value = state.margin;
+
+            $$('.check-card').forEach(card => {
+                const feat = card.dataset.feat;
+                card.classList.toggle('checked', !!state.features[feat]);
+            });
+
+            $('#rush-switch').classList.toggle('on', state.rush);
+        }
+
+        function resetAll() {
+            if (!confirm('Reset all inputs?')) return;
+            Object.assign(state, {
+                region: 'IN', projectType: 'apartment', area: 800, scenes: 0,
+                complexity: 'detailed', source: 'mixed', platform: 'quest',
+                interactivity: 'basic',
+                features: { multiplayer: false, audio: false, uiux: false, measure: false, screenshot: false, cloud: false, minimap: false, localize: false },
+                revisions: 2, licensing: 0, rush: false, margin: 40,
+                hardware: 0, hosting: 0, maintenance: 0
+            });
+            applyStateToUI();
+            render();
+            showToast('Reset to defaults');
+        }
+
+        function exportSummary() {
+            const c = calculate();
+            const r = state.region;
+            const features = Object.entries(state.features).filter(([k, v]) => v).map(([k]) => k).join(', ') || 'none';
+
+            const summary = `VR ARCHVIZ QUOTE — ${new Date().toLocaleDateString()}
+
+PROJECT
+─ Type:          ${state.projectType}
+─ Area:          ${state.area} sqft
+─ Complexity:    ${state.complexity} (₹${c.rate}/sqft)
+─ Source assets: ${state.source} (×${SOURCE_MULT[state.source]})
+─ Extra scenes:  ${state.scenes}
+
+VR BUILD
+─ Platform:      ${state.platform} (×${c.platMult})
+─ Interactivity: ${state.interactivity} (+${c.intPct}%)
+─ Features:      ${features}
+─ Revisions:     ${state.revisions}
+─ Rush:          ${state.rush ? 'Yes (+40%)' : 'No'}
+
+PRICE
+─ Internal cost:    ${fmt(c.internalCost * c.conv, r)}
+─ Margin (${state.margin}%): ${fmt((c.finalQuote - c.internalCost) * c.conv, r)}
+─ FINAL QUOTE:      ${fmt(c.finalQuote * c.conv, r)}
+─ Market range:     ${fmtRange(c.rangeLow, c.rangeHigh, r)}
+
+DELIVERY
+─ Timeline: ${c.weeks.toFixed(1)} weeks
+─ Hours:    ${c.hours.toLocaleString()}
+
+ADD-ONS
+─ Hardware: ${state.hardware} headsets
+─ Hosting:  ${state.hosting} months
+─ Maintenance: ${state.maintenance}% = ${fmt(c.maintCost, r)}/yr`;
+
+            navigator.clipboard.writeText(summary).then(() => {
+                showToast('Summary copied');
+            }).catch(() => showToast('Copy failed'));
+        }
+
+        render();
+        loadSavedList();
+
+        $('#quote-name').addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') confirmSave();
+            if (e.key === 'Escape') closeSaveModal();
+        });
+
+        $('#save-modal').addEventListener('click', (e) => {
+            if (e.target === $('#save-modal')) closeSaveModal();
+        });
+    </script>
+
+</body>
+
+</html>

@@ -1,0 +1,11 @@
+# Backups / duplicates
+*copy*.html
+
+# Wrangler / Cloudflare
+.wrangler/
+.dev.vars
+
+# OS / editor
+.DS_Store
+*.log
+node_modules/
