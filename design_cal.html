@@ -753,6 +753,113 @@
             font-weight: 600;
         }
 
+        /* ── Market benchmark panel ─────────────────────────────── */
+        .benchmark {
+            margin-top: 16px;
+            padding-top: 14px;
+            border-top: 1px solid var(--line);
+        }
+
+        .bench-verdict {
+            font-family: var(--mono);
+            font-size: 11.5px;
+            font-weight: 600;
+            letter-spacing: 0.02em;
+            margin-bottom: 12px;
+        }
+
+        .bench-bars {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .bench-bar {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .bench-bar .bench-tier {
+            width: 58px;
+            flex-shrink: 0;
+            font-family: var(--mono);
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            font-size: 9.5px;
+            font-weight: 600;
+            color: var(--text-faint);
+        }
+
+        .bench-bar .bench-vals {
+            flex: 1;
+            display: flex;
+            justify-content: space-between;
+            gap: 8px;
+            padding: 5px 9px;
+            background: var(--bg-3);
+            border-left: 2px solid transparent;
+            font-family: var(--mono);
+            font-size: 11px;
+            color: var(--text-dim);
+        }
+
+        .bench-bar .bench-vals .bench-who { color: var(--text-faint); }
+        .bench-bar .bench-vals .bench-amt { font-weight: 600; white-space: nowrap; }
+
+        .bench-bar.active .bench-tier { color: var(--accent); }
+        .bench-bar.active .bench-vals {
+            color: var(--text);
+            background: var(--accent-soft);
+            border-left-color: var(--accent);
+        }
+        .bench-bar.active .bench-vals .bench-amt { color: var(--accent-2); }
+
+        .bench-yourquote {
+            font-family: var(--mono);
+            font-size: 10.5px;
+            color: var(--text-faint);
+            margin-top: 11px;
+        }
+        .bench-yourquote b { color: var(--accent-2); font-weight: 600; }
+
+        .bench-ref { margin-top: 14px; }
+        .bench-ref summary {
+            cursor: pointer;
+            list-style: none;
+            font-family: var(--mono);
+            font-size: 10px;
+            letter-spacing: 0.14em;
+            text-transform: uppercase;
+            color: var(--text-faint);
+            font-weight: 600;
+            padding: 6px 0;
+            user-select: none;
+        }
+        .bench-ref summary::-webkit-details-marker { display: none; }
+        .bench-ref summary::before { content: '▸ '; color: var(--accent); }
+        .bench-ref[open] summary::before { content: '▾ '; }
+
+        .bench-ref-row {
+            display: flex;
+            justify-content: space-between;
+            gap: 12px;
+            font-family: var(--mono);
+            font-size: 11px;
+            padding: 5px 0;
+            color: var(--text-dim);
+            border-bottom: 1px solid var(--line);
+        }
+        .bench-ref-row span:last-child { color: var(--text); font-weight: 600; white-space: nowrap; }
+
+        .bench-ref-foot {
+            font-family: var(--mono);
+            font-size: 9.5px;
+            color: var(--text-faint);
+            margin-top: 8px;
+            line-height: 1.55;
+        }
+
         .breakdown-section {
             margin-bottom: 24px;
         }
@@ -1727,7 +1834,30 @@
             <div class="price-block">
                 <div class="price-label">Project Quote (One-time)</div>
                 <div class="price-amount" id="final-price">—</div>
-                <div class="price-range">Market range: <span id="market-range">—</span></div>
+
+                <div class="benchmark" id="benchmark">
+                    <div class="bench-verdict" id="bench-verdict">—</div>
+                    <div class="bench-bars">
+                        <div class="bench-bar" id="bench-budget">
+                            <span class="bench-tier">Budget</span>
+                            <span class="bench-vals"><span class="bench-who">Freelancer / commodity</span><span class="bench-amt" id="bench-budget-val">—</span></span>
+                        </div>
+                        <div class="bench-bar" id="bench-standard">
+                            <span class="bench-tier">Standard</span>
+                            <span class="bench-vals"><span class="bench-who">Pro studio</span><span class="bench-amt" id="bench-standard-val">—</span></span>
+                        </div>
+                        <div class="bench-bar" id="bench-premium">
+                            <span class="bench-tier">Premium</span>
+                            <span class="bench-vals"><span class="bench-who">Boutique / Dubai</span><span class="bench-amt" id="bench-premium-val">—</span></span>
+                        </div>
+                    </div>
+                    <div class="bench-yourquote">Your quote: <b id="bench-yourquote">—</b> &nbsp;·&nbsp; vs. equivalent-project market</div>
+                    <details class="bench-ref">
+                        <summary id="bench-ref-title">Market reference — 2026</summary>
+                        <div id="bench-ref-list"></div>
+                        <div class="bench-ref-foot" id="bench-ref-foot"></div>
+                    </details>
+                </div>
             </div>
 
             <div class="info-grid">
@@ -1868,18 +1998,21 @@
             revisions: 2,
             licensing: 0,
             rush: false,
-            margin: 40,
+            margin: 50,
             hardware: 0,
             hosting: 0,
             maintenance: 0
         };
 
+        // Base ₹/sqft — recalibrated June 2026 for premium-value positioning.
+        // Tuned so a standard configured project lands in the Standard→Premium market
+        // band (see MARKET_BENCHMARKS), not the budget/freelancer tier. See MARKET_RESEARCH.md.
         const PROJECT_DEFAULTS = {
-            apartment: { area: 800, rates: { basic: 8, detailed: 15, premium: 28 } },
-            villa: { area: 3500, rates: { basic: 10, detailed: 18, premium: 32 } },
-            residential: { area: 8000, rates: { basic: 12, detailed: 22, premium: 40 } },
-            commercial: { area: 5000, rates: { basic: 12, detailed: 22, premium: 40 } },
-            master: { area: 25000, rates: { basic: 15, detailed: 28, premium: 55 } }
+            apartment: { area: 800, rates: { basic: 12, detailed: 24, premium: 45 } },
+            villa: { area: 3500, rates: { basic: 14, detailed: 28, premium: 52 } },
+            residential: { area: 8000, rates: { basic: 16, detailed: 34, premium: 62 } },
+            commercial: { area: 5000, rates: { basic: 16, detailed: 34, premium: 62 } },
+            master: { area: 25000, rates: { basic: 22, detailed: 42, premium: 82 } }
         };
 
         const SOURCE_MULT = { clean: 0.7, mixed: 1.0, sketches: 1.6 };
@@ -1896,10 +2029,36 @@
             master: { webxr: 7, '360': 9, quest: 11, pc: 16, multi: 20 }
         };
 
-        const ADDON_RATES_INR = { hardware: 5500, hosting: 30000 };
-        const ADDON_RATES_AED = { hardware: 400, hosting: 3000 };
+        // Headset loaner recalibrated to ₹12,000/mo (was ₹5,500 — below the observed
+        // daily VR-rental rate of ₹4k–₹16k/day). Hosting & blended rate validated vs 2026 market.
+        const ADDON_RATES_INR = { hardware: 12000, hosting: 30000 };
+        const ADDON_RATES_AED = { hardware: 900, hosting: 3000 };
         const BLENDED_HR_INR = 1500;
         const INR_TO_AED = 1 / 23;
+
+        // ── Market benchmarks (public 2026 pricing data; see MARKET_RESEARCH.md) ──────────
+        // Bands = markup over internal production cost, by competitor positioning.
+        // Calibrated so the bands bracket observed real VR-archviz project totals.
+        const MARKET_BENCHMARKS = {
+            updated: 'June 2026',
+            IN: { budget: [1.2, 1.5], standard: [1.7, 2.3], premium: [2.6, 3.6] },
+            AE: { budget: [1.6, 2.0], standard: [2.4, 3.2], premium: [3.6, 5.5] }
+        };
+        // Absolute per-deliverable reference rates for the reference card.
+        const MARKET_REFERENCE = {
+            IN: [
+                { label: 'Still render (per image)', range: '₹5k – ₹30k' },
+                { label: '1-min walkthrough', range: '₹10k – ₹75k' },
+                { label: '360° virtual tour', range: '₹8k – ₹25k' },
+                { label: 'VR interactive tour', range: '₹1.25L – ₹9.5L' }
+            ],
+            AE: [
+                { label: 'Still render (per image)', range: 'AED 920 – 5,500' },
+                { label: 'Walkthrough (per sec)', range: 'AED 290 – 2,200' },
+                { label: '360° / VR tour', range: 'AED 9k – 37k+' }
+            ]
+        };
+        const MARKET_SOURCES = 'Peninsular Artworks, Renderby, Viz Kingdom, Coohom, DesignRush, Ravelin3D, Dubai3DMax, Fiverr & Upwork (live), 2026.';
 
         const $ = sel => document.querySelector(sel);
         const $$ = sel => document.querySelectorAll(sel);
@@ -1982,6 +2141,38 @@
             render();
         }
 
+        // Compares a quote against real market positioning bands for an equivalent project.
+        // Pure: returns a fresh object. Bands scale with internal production cost (the scope
+        // proxy) so an apartment WebXR job and a master-plan multi-platform build are each
+        // judged against their own market reality. finalConverted is the live quote in the
+        // active currency; conv is already baked into the band scaling.
+        function computeBenchmark(internalCost, finalConverted, conv, region) {
+            const bands = MARKET_BENCHMARKS[region] || MARKET_BENCHMARKS.IN;
+            const scale = internalCost * conv;
+            const budget = [bands.budget[0] * scale, bands.budget[1] * scale];
+            const standard = [bands.standard[0] * scale, bands.standard[1] * scale];
+            const premium = [bands.premium[0] * scale, bands.premium[1] * scale];
+
+            let band, verdict, tone;
+            if (finalConverted < budget[0]) {
+                band = 'below'; tone = 'warn';
+                verdict = '⚠ Underpriced — below market floor; leaving money on the table';
+            } else if (finalConverted <= budget[1]) {
+                band = 'budget'; tone = 'warn';
+                verdict = 'Budget tier — undercutting; raise margin for premium-value';
+            } else if (finalConverted <= standard[1]) {
+                band = 'standard'; tone = 'good';
+                verdict = '✓ Competitive — Standard market tier';
+            } else if (finalConverted <= premium[1]) {
+                band = 'premium'; tone = 'good';
+                verdict = '✓ Premium tier — justify with quality / VR ROI';
+            } else {
+                band = 'above'; tone = 'warn';
+                verdict = '⚠ Above premium ceiling — strong portfolio required';
+            }
+            return { budget, standard, premium, band, verdict, tone };
+        }
+
         function calculate() {
             const rate = PROJECT_DEFAULTS[state.projectType].rates[state.complexity];
             const base = state.area * rate * SOURCE_MULT[state.source];
@@ -2029,10 +2220,28 @@
             const hostCost = state.hosting * addon.hosting;
             const maintCost = (finalQuote * conv) * (state.maintenance / 100);
 
-            const rangeLow = finalQuote * conv * 0.75;
-            const rangeHigh = finalQuote * conv * 1.30;
+            const benchmark = computeBenchmark(internalCost, finalQuote * conv, conv, state.region);
 
-            return { rate, base, platMult, intPct, featPct, afterPlat, sceneCost, licensing, revCost, rushCost, internalCost, marginMult, finalQuote, weeks, hours, hwCost, hostCost, maintCost, rangeLow, rangeHigh, conv };
+            return { rate, base, platMult, intPct, featPct, afterPlat, sceneCost, licensing, revCost, rushCost, internalCost, marginMult, finalQuote, weeks, hours, hwCost, hostCost, maintCost, benchmark, conv };
+        }
+
+        // Paints the market benchmark panel from a computeBenchmark() result.
+        function renderBenchmark(b, r) {
+            [['budget', b.budget], ['standard', b.standard], ['premium', b.premium]].forEach(([tier, range]) => {
+                $('#bench-' + tier + '-val').textContent = fmtRange(range[0], range[1], r);
+                $('#bench-' + tier).classList.toggle('active', b.band === tier);
+            });
+
+            const verdict = $('#bench-verdict');
+            verdict.textContent = b.verdict;
+            verdict.style.color = b.tone === 'good' ? 'var(--green)' : 'var(--red)';
+
+            const ref = MARKET_REFERENCE[r] || MARKET_REFERENCE.IN;
+            $('#bench-ref-title').textContent = 'Market reference — ' + (r === 'AE' ? 'Dubai / UAE' : 'India') + ' ' + MARKET_BENCHMARKS.updated;
+            $('#bench-ref-list').innerHTML = ref.map(item =>
+                '<div class="bench-ref-row"><span>' + item.label + '</span><span>' + item.range + '</span></div>'
+            ).join('');
+            $('#bench-ref-foot').textContent = 'Sources: ' + MARKET_SOURCES;
         }
 
         function render() {
@@ -2053,7 +2262,8 @@
             $('#bd-margin-mult').textContent = c.marginMult.toFixed(2);
 
             $('#final-price').textContent = fmt(c.finalQuote * c.conv, r);
-            $('#market-range').textContent = fmtRange(c.rangeLow, c.rangeHigh, r);
+            $('#bench-yourquote').textContent = fmt(c.finalQuote * c.conv, r);
+            renderBenchmark(c.benchmark, r);
 
             $('#timeline').textContent = c.weeks.toFixed(1) + ' weeks';
             $('#timeline-sub').textContent = state.rush ? 'Rush schedule' : 'Standard delivery';
@@ -2277,7 +2487,12 @@ PRICE
 ─ Internal cost:    ${fmt(c.internalCost * c.conv, r)}
 ─ Margin (${state.margin}%): ${fmt((c.finalQuote - c.internalCost) * c.conv, r)}
 ─ FINAL QUOTE:      ${fmt(c.finalQuote * c.conv, r)}
-─ Market range:     ${fmtRange(c.rangeLow, c.rangeHigh, r)}
+
+MARKET POSITION (${r === 'AE' ? 'Dubai/UAE' : 'India'} ${MARKET_BENCHMARKS.updated})
+─ Verdict:   ${c.benchmark.verdict}
+─ Budget:    ${fmtRange(c.benchmark.budget[0], c.benchmark.budget[1], r)}
+─ Standard:  ${fmtRange(c.benchmark.standard[0], c.benchmark.standard[1], r)}
+─ Premium:   ${fmtRange(c.benchmark.premium[0], c.benchmark.premium[1], r)}
 
 DELIVERY
 ─ Timeline: ${c.weeks.toFixed(1)} weeks
